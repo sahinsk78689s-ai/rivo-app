@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Rivo</title>
+    <style>
+      :root {
+        --bg: #000000;
+        --card: #0c0c10;
+        --field: #16161d;
+        --border: #262630;
+        --text: #f5f5f7;
+        --muted: #9a9aa6;
+        --blue: #0095f6;
+        --err: #ff6b6b;
+        --ok: #22c55e;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background: var(--bg);
+        color: var(--text);
+        font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+        display: grid;
+        place-items: center;
+        padding: 20px;
+      }
+      .auth-wrap {
+        width: 100%;
+        max-width: 360px;
+      }
+      .box {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 28px 24px;
+        text-align: center;
+      }
+      .logo {
+        font-size: 34px;
+        font-weight: 800;
+        font-style: italic;
+        letter-spacing: -1px;
+        margin: 0 0 10px;
+        background: linear-gradient(45deg, #f58529, #dd2a7b, #8134af, #515bd4);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+      }
+      .subtitle {
+        color: var(--muted);
+        font-size: 13px;
+        margin: 0 0 18px;
+      }
+      input {
+        width: 100%;
+        padding: 11px 12px;
+        margin-bottom: 8px;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        background: var(--field);
+        color: var(--text);
+        font-size: 14px;
+        outline: none;
+      }
+      input:focus { border-color: #4a4a5e; }
+      .btn-main {
+        width: 100%;
+        padding: 11px;
+        margin-top: 4px;
+        border: none;
+        border-radius: 8px;
+        background: var(--blue);
+        color: #fff;
+        font-weight: 700;
+        font-size: 14px;
+        cursor: pointer;
+      }
+      .btn-main:disabled { opacity: 0.6; cursor: not-allowed; }
+      .divider {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin: 18px 0;
+        color: var(--muted);
+        font-size: 12px;
+        font-weight: 700;
+      }
+      .divider::before, .divider::after {
+        content: "";
+        flex: 1;
+        height: 1px;
+        background: var(--border);
+      }
+      .switch-box {
+        margin-top: 12px;
+        padding: 16px;
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        text-align: center;
+        font-size: 14px;
+      }
+      .link-btn {
+        background: none;
+        border: none;
+        color: var(--blue);
+        font-weight: 700;
+        font-size: 14px;
+        cursor: pointer;
+        padding: 0;
+      }
+      .msg-err { color: var(--err); font-size: 13px; margin-top: 10px; }
+      .msg-ok { color: var(--ok); font-size: 13px; margin-top: 10px; }
+      .hidden { display: none; }
+
+      /* Logged-in shell */
+      .app-shell {
+        width: 100%;
+        max-width: 480px;
+        min-height: 85vh;
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        overflow: hidden;
+      }
+      .topbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 12px 16px;
+        border-bottom: 1px solid var(--border);
+      }
+      .pill {
+        font-size: 12px;
+        padding: 4px 10px;
+        border-radius: 999px;
+        background: var(--field);
+        border: 1px solid var(--border);
+      }
+      .btn-sm {
+        padding: 6px 10px;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        background: var(--field);
+        color: var(--text);
+        cursor: pointer;
+        font-size: 12px;
+      }
+      .feed-area { padding: 16px; }
+      .post-card {
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        overflow: hidden;
+        margin-bottom: 14px;
+        background: var(--bg);
+      }
+      .post-card img {
+        width: 100%;
+        aspect-ratio: 4 / 5;
+        object-fit: cover;
+        display: block;
+      }
+      .post-body { padding: 12px; font-size: 14px; }
+    </style>
+  </head>
+  <body>
+    <div id="auth-wrap" class="auth-wrap">
+      <div class="box">
+        <h1 class="logo">Rivo</h1>
+
+        <!-- LOGIN FORM -->
+        <div id="login-form">
+          <p class="subtitle">Sign in to see photos and reels from your friends.</p>
+          <input id="login-email" type="email" placeholder="Email address" autocomplete="email" />
+          <input id="login-password" type="password" placeholder="Password" autocomplete="current-password" />
+          <button id="login-submit" class="btn-main" type="button">Log in</button>
+          <div class="divider">OR</div>
+          <div id="login-msg" class="msg-err"></div>
+        </div>
+
+        <!-- SIGN UP / CREATE ID FORM -->
+        <div id="signup-form" class="hidden">
+          <p class="subtitle">Create an account to join Rivo.</p>
+          <input id="signup-name" type="text" placeholder="Full name or username" autocomplete="name" />
+          <input id="signup-email" type="email" placeholder="Email address" autocomplete="email" />
+          <input id="signup-password" type="password" placeholder="Password (6+ characters)" autocomplete="new-password" />
+          <button id="signup-submit" class="btn-main" type="button">Create account</button>
+          <div id="signup-msg" class="msg-err"></div>
+        </div>
+      </div>
+
+      <div class="switch-box">
+        <span id="switch-text">Don't have an account?</span>
+        <button id="switch-mode-btn" class="link-btn" type="button">Sign up</button>
+      </div>
+    </div>
+
+    <div id="app-shell" class="app-shell hidden">
+      <div class="topbar">
+        <strong style="font-size:18px;">Rivo</strong>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <span id="role-badge" class="pill">user</span>
+          <button id="logout-btn" class="btn-sm" type="button">Log out</button>
+        </div>
+      </div>
+      <div class="feed-area">
+        <div id="welcome-text" style="margin-bottom:12px; font-size:14px;"></div>
+        <div id="owner-card" class="post-card hidden" style="padding:12px; background:#122219; border-color:#2c5e42;">
+          <strong>Owner Controls</strong>
+          <div style="font-size:13px; color:#b7e4c7; margin-top:4px;">Verified from <code>users/{uid}</code>.</div>
+        </div>
+        <div class="post-card">
+          <img src="https://images.unsplash.com/photo-1516035069371-29a1b244cc32?w=900&q=80" alt="Feed sample" />
+          <div class="post-body"><strong>rivo.official</strong> Welcome to Rivo feed.</div>
+        </div>
+      </div>
+    </div>
+
+    <script type="module">
+      import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+      import {
+        getAuth,
+        signInWithEmailAndPassword,
+        createUserWithEmailAndPassword,
+        updateProfile,
+        signOut,
+        onAuthStateChanged
+      } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+      import {
+        getFirestore,
+        doc,
+        getDoc,
+        setDoc,
+        serverTimestamp
+      } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+      // Replace placeholders with exact values from Firebase Console -> Project settings -> Your apps
+      const firebaseConfig = {
+        apiKey: "PASTE_FIREBASE_API_KEY",
+        authDomain: "rivo-a31c6.firebaseapp.com",
+        projectId: "rivo-a31c6",
+        storageBucket: "rivo-a31c6.appspot.com",
+        messagingSenderId: "PASTE_SENDER_ID",
+        appId: "PASTE_APP_ID"
+      };
+
+      const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
+      const auth = getAuth(app);
+      const db = getFirestore(app);
+
+      const loginForm = document.getElementById("login-form");
+      const signupForm = document.getElementById("signup-form");
+      const switchText = document.getElementById("switch-text");
+      const switchBtn = document.getElementById("switch-mode-btn");
+      const loginMsg = document.getElementById("login-msg");
+      const signupMsg = document.getElementById("signup-msg");
+
+      let isSignup = false;
+      switchBtn.addEventListener("click", () => {
+        isSignup = !isSignup;
+        loginForm.classList.toggle("hidden", isSignup);
+        signupForm.classList.toggle("hidden", !isSignup);
+        switchText.textContent = isSignup ? "Have an account?" : "Don't have an account?";
+        switchBtn.textContent = isSignup ? "Log in" : "Sign up";
+        loginMsg.textContent = "";
+        signupMsg.textContent = "";
+      });
+
+      document.getElementById("login-submit").addEventListener("click", async () => {
+        loginMsg.className = "msg-err";
+        loginMsg.textContent = "Signing in...";
+        const email = document.getElementById("login-email").value.trim();
+        const pass = document.getElementById("login-password").value;
+        try {
+          await signInWithEmailAndPassword(auth, email, pass);
+          loginMsg.textContent = "";
+        } catch (e) {
+          loginMsg.textContent = `${e.code || "auth-error"}: ${e.message}`;
+        }
+      });
+
+      document.getElementById("signup-submit").addEventListener("click", async () => {
+        signupMsg.className = "msg-err";
+        signupMsg.textContent = "Creating account...";
+        const name = document.getElementById("signup-name").value.trim();
+        const email = document.getElementById("signup-email").value.trim();
+        const pass = document.getElementById("signup-password").value;
+        try {
+          const cred = await createUserWithEmailAndPassword(auth, email, pass);
+          if (name) await updateProfile(cred.user, { displayName: name });
+          await setDoc(
+            doc(db, "users", cred.user.uid),
+            {
+              name: name || email.split("@")[0],
+              email,
+              role: "user",
+              createdAt: serverTimestamp()
+            },
+            { merge: true }
+          );
+          signupMsg.className = "msg-ok";
+          signupMsg.textContent = "Account created!";
+        } catch (e) {
+          signupMsg.textContent = `${e.code || "signup-error"}: ${e.message}`;
+        }
+      });
+
+      document.getElementById("logout-btn").addEventListener("click", () => signOut(auth));
+
+      onAuthStateChanged(auth, async (user) => {
+        const authWrap = document.getElementById("auth-wrap");
+        const appShell = document.getElementById("app-shell");
+        if (!user) {
+          authWrap.classList.remove("hidden");
+          appShell.classList.add("hidden");
+          return;
+        }
+        authWrap.classList.add("hidden");
+        appShell.classList.remove("hidden");
+        document.getElementById("welcome-text").textContent = `Signed in as ${user.displayName || user.email}`;
+
+        let role = "user";
+        try {
+          const snap = await getDoc(doc(db, "users", user.uid));
+          if (snap.exists() && snap.data().role) role = snap.data().role;
+        } catch (_) {}
+        document.getElementById("role-badge").textContent = role;
+        document.getElementById("owner-card").classList.toggle("hidden", role !== "owner");
+      });
+    </script>
+  </body>
+</html>
