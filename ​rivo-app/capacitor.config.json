@@ -1,0 +1,8 @@
+{
+  "appId": "com.rivo.app",
+  "appName": "Rivo",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}
