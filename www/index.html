@@ -4,30 +4,149 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Rivo</title>
+    <style>
+      body {
+        margin: 0;
+        font-family: system-ui, -apple-system, sans-serif;
+        background: #0b0b0f;
+        color: #f4f4f6;
+        padding: 24px;
+      }
+      .card {
+        max-width: 440px;
+        margin: 40px auto;
+        background: #16161d;
+        border: 1px solid #2b2b38;
+        border-radius: 12px;
+        padding: 20px;
+      }
+      input, button {
+        width: 100%;
+        box-sizing: border-box;
+        padding: 10px 12px;
+        margin-top: 10px;
+        border-radius: 8px;
+        border: 1px solid #38384a;
+        font-size: 15px;
+      }
+      input {
+        background: #0e0e14;
+        color: #fff;
+      }
+      button {
+        background: #4f46e5;
+        color: #fff;
+        border: none;
+        cursor: pointer;
+        font-weight: 600;
+      }
+      .badge {
+        display: inline-block;
+        padding: 4px 10px;
+        border-radius: 999px;
+        background: #232336;
+        font-size: 13px;
+        margin-top: 8px;
+      }
+      .admin-box {
+        margin-top: 16px;
+        padding: 12px;
+        border-radius: 8px;
+        background: #1d2b24;
+        border: 1px solid #2f5c45;
+      }
+      .error {
+        color: #ff7b7b;
+        margin-top: 10px;
+        font-size: 14px;
+      }
+      .hidden {
+        display: none;
+      }
+    </style>
   </head>
   <body>
-    <div id="app">Rivo Web App Ready</div>
+    <div class="card">
+      <h2>Rivo</h2>
+
+      <div id="auth-view">
+        <p>Sign in with your email and password.</p>
+        <input id="email" type="email" placeholder="Email" autocomplete="email" />
+        <input id="password" type="password" placeholder="Password" autocomplete="current-password" />
+        <button id="login-btn" type="button">Sign In</button>
+        <div id="auth-error" class="error"></div>
+      </div>
+
+      <div id="app-view" class="hidden">
+        <div id="user-email"></div>
+        <div id="role-badge" class="badge">Role: loading...</div>
+
+        <div id="owner-panel" class="admin-box hidden">
+          <strong>Owner Controls</strong>
+          <p>Owner role verified from <code>users/{uid}</code>.</p>
+        </div>
+
+        <button id="logout-btn" type="button">Sign Out</button>
+      </div>
+    </div>
+
     <script type="module">
-      import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-app.js";
-      import { getAuth } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-auth.js";
-      import { getFirestore } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js";
+      import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+      import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+      import "../src/firebase.js";
 
-      const firebaseConfig = {
-        apiKey: "AIzaSyAZoTEmbZuOaUm6t1sj8Ey599DdrclYX5E",
-        authDomain: "rivo-a31c6.firebaseapp.com",
-        projectId: "rivo-a31c6",
-        storageBucket: "rivo-a31c6.firebasestorage.app",
-        messagingSenderId: "665318718112",
-        appId: "1:665318718112:web:153cc87091dc87e9f327c5",
-        measurementId: "G-RY0MRNTD5B"
-      };
+      const auth = getAuth();
+      const db = getFirestore();
 
-      const app = initializeApp(firebaseConfig);
-      window.rivoFirebase = {
-        app,
-        auth: getAuth(app),
-        db: getFirestore(app)
-      };
+      const authView = document.getElementById("auth-view");
+      const appView = document.getElementById("app-view");
+      const ownerPanel = document.getElementById("owner-panel");
+      const userEmailEl = document.getElementById("user-email");
+      const roleBadgeEl = document.getElementById("role-badge");
+      const errorEl = document.getElementById("auth-error");
+
+      document.getElementById("login-btn").addEventListener("click", async () => {
+        errorEl.textContent = "";
+        const email = document.getElementById("email").value.trim();
+        const password = document.getElementById("password").value;
+        try {
+          await signInWithEmailAndPassword(auth, email, password);
+        } catch (err) {
+          errorEl.textContent = err.message || "Sign in failed";
+        }
+      });
+
+      document.getElementById("logout-btn").addEventListener("click", async () => {
+        await signOut(auth);
+      });
+
+      onAuthStateChanged(auth, async (user) => {
+        if (!user) {
+          authView.classList.remove("hidden");
+          appView.classList.add("hidden");
+          ownerPanel.classList.add("hidden");
+          return;
+        }
+
+        authView.classList.add("hidden");
+        appView.classList.remove("hidden");
+        userEmailEl.textContent = `Signed in: ${user.email}`;
+        roleBadgeEl.textContent = "Role: checking...";
+
+        try {
+          const snap = await getDoc(doc(db, "users", user.uid));
+          const role = snap.exists() ? snap.data().role : "user";
+          roleBadgeEl.textContent = `Role: ${role}`;
+          if (role === "owner") {
+            ownerPanel.classList.remove("hidden");
+          } else {
+            ownerPanel.classList.add("hidden");
+          }
+        } catch (err) {
+          roleBadgeEl.textContent = "Role: error";
+          ownerPanel.classList.add("hidden");
+        }
+      });
     </script>
   </body>
 </html>
