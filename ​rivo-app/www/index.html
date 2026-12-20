@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Rivo</title>
+  </head>
+  <body>
+    <div id="app">Rivo Web App Ready</div>
+    <script type="module">
+      import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-app.js";
+      import { getAuth } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-auth.js";
+      import { getFirestore } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js";
+
+      const firebaseConfig = {
+        apiKey: "AIzaSyAZoTEmbZuOaUm6t1sj8Ey599DdrclYX5E",
+        authDomain: "rivo-a31c6.firebaseapp.com",
+        projectId: "rivo-a31c6",
+        storageBucket: "rivo-a31c6.firebasestorage.app",
+        messagingSenderId: "665318718112",
+        appId: "1:665318718112:web:153cc87091dc87e9f327c5",
+        measurementId: "G-RY0MRNTD5B"
+      };
+
+      const app = initializeApp(firebaseConfig);
+      window.rivoFirebase = {
+        app,
+        auth: getAuth(app),
+        db: getFirestore(app)
+      };
+    </script>
+  </body>
+</html>
